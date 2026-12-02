@@ -8,11 +8,11 @@ public struct Contact: Hashable, Sendable {
     /// The force at a compression of `depth`.
     public var push: Force.Value<Double>
     /// The compression at which the force is `push`.
-    public var depth: Length<Space.Physical, Double>
+    public var depth: Space::Space.Length<Space.Physical, Double>
     /// How fast the force grows with compression: 1 for a linear spring, 1.5 for a Hertzian contact.
     public var exponent: Double
 
-    public init(pushing push: Force.Value<Double>, at depth: Length<Space.Physical, Double>, exponent: Double = 1) {
+    public init(pushing push: Force.Value<Double>, at depth: Space::Space.Length<Space.Physical, Double>, exponent: Double = 1) {
         self.push = push
         self.depth = depth
         self.exponent = exponent
@@ -22,7 +22,7 @@ public struct Contact: Hashable, Sendable {
 extension Contact {
     /// The force at a compression; none while not pressed.
     @inlinable
-    public func force(pressed compression: Length<Space.Physical, Double>) -> Force.Value<Double> {
+    public func force(pressed compression: Space::Space.Length<Space.Physical, Double>) -> Force.Value<Double> {
         let pressed = compression.underlying / depth.underlying
         guard pressed > 0 else { return .zero }
         let push = push.underlying
@@ -34,7 +34,7 @@ extension Contact {
 
     /// The energy stored at a compression, F₀ δ₀ (δ / δ₀)^(α + 1) / (α + 1); none while not pressed.
     @inlinable
-    public func energy(pressed compression: Length<Space.Physical, Double>) -> Energy.Value<Double> {
+    public func energy(pressed compression: Space::Space.Length<Space.Physical, Double>) -> Energy.Value<Double> {
         let pressed = compression.underlying / depth.underlying
         guard pressed > 0 else { return .zero }
         let work = push.underlying * depth.underlying
@@ -51,13 +51,13 @@ extension Contact {
     /// stored energy, the force the store pushes back with, reversed.
     @inlinable
     public static func settle(
-        from last: Length<Space.Physical, Double>,
-        toward free: Length<Space.Physical, Double>,
+        from last: Space::Space.Length<Space.Physical, Double>,
+        toward free: Space::Space.Length<Space.Physical, Double>,
         mass: Mass.Value<Double>,
         every interval: Time.Duration.Value<Double>,
-        energy: (Length<Space.Physical, Double>) -> Energy.Value<Double>,
-        slope: (Length<Space.Physical, Double>) -> Force.Value<Double>
-    ) -> Length<Space.Physical, Double> {
+        energy: (Space::Space.Length<Space.Physical, Double>) -> Energy.Value<Double>,
+        slope: (Space::Space.Length<Space.Physical, Double>) -> Force.Value<Double>
+    ) -> Space::Space.Length<Space.Physical, Double> {
         Space.Physical.metres(
             settle(
                 last.underlying,

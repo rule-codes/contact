@@ -8,7 +8,7 @@ extension `Contact Tests` {
 }
 
 extension `Contact Tests`.Law {
-    static func metres(_ scalar: Double) -> Length<Space.Physical, Double> { Space.Physical.metres(scalar) }
+    static func metres(_ scalar: Double) -> Space::Space.Length<Space.Physical, Double> { Space.Physical.metres(scalar) }
 
     @Test func `A contact of exponent one and a half gives what the general power gives`() {
         let fast = Contact(pushing: Force.newtons(12.5), at: Self.metres(0.001), exponent: 1.5)
@@ -40,7 +40,7 @@ extension `Contact Tests`.Law {
     }
 
     @Test func `The law's dimensions balance: energy is force times length`() {
-        #expect(Quantity.Dimension.of(Energy.self) == .of(Force.self) * .of(Measure<1, Space.Physical>.self))
+        #expect(Quantity.Dimension.of(Energy.self) == .of(Force.self) * .of(Space::Space.Measure<1, Space.Physical>.self))
     }
 
     @Test func `A point settling against a contact keeps the energy the contact stores`() {

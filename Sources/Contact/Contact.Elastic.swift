@@ -26,7 +26,7 @@ extension Contact {
     /// (1 / R = 1 / R₁ + 1 / R₂; a sphere on a flat is its own radius): F = (4/3) E* √R δ^(3/2) (Johnson 1985, eq. 4.23).
     ///
     /// Its depth is 2⁻¹⁰ m, so a compression scales exactly, and its push is the Hertz force there.
-    public static func hertz(radius: Length<Space.Physical, Double>, between first: Elastic, and second: Elastic) -> Self {
+    public static func hertz(radius: Space::Space.Length<Space.Physical, Double>, between first: Elastic, and second: Elastic) -> Self {
         let depth = 0x1p-10
         let modulus = first.contact(with: second).underlying
         let push = 4.0 / 3.0 * modulus * radius.underlying.squareRoot() * depth * depth.squareRoot()
