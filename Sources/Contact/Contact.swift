@@ -64,7 +64,7 @@ extension Contact {
                 free.underlying,
                 interval.underlying * interval.underlying / mass.underlying,
                 { energy(Space.Physical.metres($0)).underlying },
-                { slope(Space.Physical.metres($0)).underlying }
+                slope: { slope(Space.Physical.metres($0)).underlying }
             )
         )
     }
@@ -76,7 +76,7 @@ extension Contact {
         _ free: Double,
         _ slack: Double,
         _ energy: (Double) -> Double,
-        _ slope: (Double) -> Double
+        slope: (Double) -> Double
     ) -> Double {
         let stored = energy(last)
         func miss(_ place: Double) -> Double {
