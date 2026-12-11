@@ -1,15 +1,8 @@
 public import Numeric
 
-/// A one-sided spring: no force until pressed, then `push × (pressed / depth)ᵉˣᵖᵒⁿᵉⁿᵗ`.
-///
-/// The law is F = F₀ (δ / δ₀)^α: `push` is the force F₀ at the compression `depth` δ₀, so both are typed whatever the
-/// exponent. A `depth` that is a power of two of a metre scales the compression exactly.
 public struct Contact: Hashable, Sendable {
-    /// The force at a compression of `depth`.
     public var push: Force.Value<Double>
-    /// The compression at which the force is `push`.
     public var depth: Space::Space.Length<Space.Physical, Double>
-    /// How fast the force grows with compression: 1 for a linear spring, 1.5 for a Hertzian contact.
     public var exponent: Double
 
     public init(pushing push: Force.Value<Double>, at depth: Space::Space.Length<Space.Physical, Double>, exponent: Double = 1) {
@@ -20,7 +13,6 @@ public struct Contact: Hashable, Sendable {
 }
 
 extension Contact {
-    /// The force at a compression; none while not pressed.
     @inlinable
     public func force(pressed compression: Space::Space.Length<Space.Physical, Double>) -> Force.Value<Double> {
         let pressed = compression.underlying / depth.underlying
@@ -32,7 +24,6 @@ extension Contact {
         return Force.newtons(push * Double.math.pow(pressed, exponent))
     }
 
-    /// The energy stored at a compression, F₀ δ₀ (δ / δ₀)^(α + 1) / (α + 1); none while not pressed.
     @inlinable
     public func energy(pressed compression: Space::Space.Length<Space.Physical, Double>) -> Energy.Value<Double> {
         let pressed = compression.underlying / depth.underlying
@@ -44,11 +35,6 @@ extension Contact {
         return Energy.joules(work / (exponent + 1) * Double.math.pow(pressed, exponent + 1))
     }
 
-    /// Where a point ends up one step on, when it would coast to `free` and a stored energy pushes back.
-    ///
-    /// The push is the change of stored energy over the change of place across two steps, so what the point loses the
-    /// store gains exactly. The point moves as `mass` and is stepped every `interval`; `slope` is the slope of the
-    /// stored energy, the force the store pushes back with, reversed.
     @inlinable
     public static func settle(
         from last: Space::Space.Length<Space.Physical, Double>,
@@ -69,7 +55,6 @@ extension Contact {
         )
     }
 
-    /// `settle` in metres, joules and newtons; `slack` is how far one newton moves the point in a step.
     @inlinable
     static func settle(
         _ last: Double,

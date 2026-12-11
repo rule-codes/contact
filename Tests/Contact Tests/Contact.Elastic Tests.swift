@@ -22,7 +22,6 @@ import Testing
     }
 
     @Test func `a ball dropped on a flat stays in contact Hertz's 2.94 δ* / v`() {
-        // Johnson (1985, §11.4): δ* = (15 m v² / (16 E* √R))^(2/5), and the impact lasts 2.94 δ* / v.
         let radius = 0.01
         let mass = 7850 * 4.0 / 3.0 * Double.pi * radius * radius * radius
         let speed = 1.0
