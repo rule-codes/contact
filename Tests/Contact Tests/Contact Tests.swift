@@ -39,8 +39,8 @@ extension `Contact Tests`.Law {
         }
     }
 
-    @Test func `The law's dimensions balance: energy is force times length`() {
-        #expect(Quantity.Dimension.of(Energy.self) == .of(Force.self) * .of(Space::Space.Measure<1, Space.Physical>.self))
+    @Test func `The law's dimensions balance: energy is force times length`() throws {
+        #expect(try Quantity.Dimension.of(Energy.self) == .of(Force.self) * .of(Space::Space.Measure<1, Space.Physical>.self))
     }
 
     @Test func `A point settling against a contact keeps the energy the contact stores`() {
