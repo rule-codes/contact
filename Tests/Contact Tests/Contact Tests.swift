@@ -61,4 +61,72 @@ extension `Contact Tests`.Law {
         #expect(abs(next.underlying - 0.0015 + slack * pushed) < 1e-15)
         #expect(next < Self.metres(0.0015))
     }
+
+    static func settled(
+        from last: Double,
+        toward free: Double,
+        energy: (Double) -> Double,
+        slope: (Double) -> Double
+    ) -> Double {
+        Contact.settle(
+            from: metres(last),
+            toward: metres(free),
+            mass: Mass.kilograms(1),
+            every: Time.Duration.seconds(1),
+            energy: { Energy.joules(energy($0.underlying)) },
+            slope: { Force.newtons(slope($0.underlying)) }
+        ).underlying
+    }
+
+    @Test(arguments: [-0.25, -1])
+    func `A point that touches nothing goes where it would go freely`(free: Double) {
+        let contact = Contact(pushing: Force.newtons(12), at: Self.metres(0.001), exponent: 1.5)
+        let place = Self.settled(
+            from: -0.25,
+            toward: free,
+            energy: { contact.energy(pressed: Self.metres($0)).underlying },
+            slope: { contact.force(pressed: Self.metres($0)).underlying }
+        )
+        #expect(place == free)
+    }
+
+    @Test(arguments: [2.0, -2])
+    func `A constant force moves a resting point by the force times the squared interval over the mass`(force: Double) {
+        #expect(Self.settled(from: 1, toward: 1, energy: { force * $0 }, slope: { _ in force }) == 1 - force)
+    }
+
+    @Test(arguments: [1.0, -1])
+    func `A linear spring is settled in one step, on either side`(side: Double) {
+        var asked = 0
+        let place = Self.settled(
+            from: side,
+            toward: 8 * side,
+            energy: {
+                asked += 1
+                return 2 * $0 * $0
+            },
+            slope: { 4 * $0 }
+        )
+        #expect(place == 2 * side)
+        #expect(asked == 4)
+    }
+
+    @Test(arguments: [7.5, 8, 9, 13.5])
+    func `The settled place misses the balance by less than the numbers beside it`(free: Double) {
+        let energy: (Double) -> Double = { $0 * $0 * $0 * $0 }
+        let place = Self.settled(from: 1, toward: free, energy: energy, slope: { 4 * $0 * $0 * $0 })
+        func miss(_ place: Double) -> Double { abs(place - free + (energy(place) - 1) / (place - 1)) }
+        #expect(miss(place) < miss(place.nextUp))
+        #expect(miss(place) < miss(place.nextDown))
+    }
+
+    @Test(arguments: [1.0, -1])
+    func `A force that weakens with depth is settled beyond the first guess`(side: Double) {
+        let energy: (Double) -> Double = { -Double.math.exp(-side * $0) }
+        let slope: (Double) -> Double = { side * Double.math.exp(-side * $0) }
+        let place = Self.settled(from: side, toward: side, energy: energy, slope: slope)
+        let mean = (energy(place) - energy(side)) / (place - side)
+        #expect(abs(place - side + mean) < 1e-15)
+        #expect(abs(place - side) > abs(slope(side)))
+    }
 }

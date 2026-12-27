@@ -74,6 +74,7 @@ extension Contact {
         guard start != 0 else { return free }
         var near = free
         var nearMiss = start
+        var weight = 1.0
         var reach = Swift.max(start.magnitude, slack * slope(last).magnitude)
         var far = start > 0 ? free - reach : free + reach
         var farMiss = miss(far)
@@ -87,7 +88,8 @@ extension Contact {
         guard farMiss != 0 else { return far }
         var count = 0
         while count < 100 {
-            var place = (near * farMiss - far * nearMiss) / (farMiss - nearMiss)
+            let weighed = nearMiss * weight
+            var place = (near * farMiss - far * weighed) / (farMiss - weighed)
             if !(place > Swift.min(near, far) && place < Swift.max(near, far)) {
                 place = near + (far - near) / 2
             }
@@ -97,8 +99,9 @@ extension Contact {
             if missed * farMiss < 0 {
                 near = far
                 nearMiss = farMiss
+                weight = 1
             } else {
-                nearMiss /= 2
+                weight /= 2
             }
             far = place
             farMiss = missed
